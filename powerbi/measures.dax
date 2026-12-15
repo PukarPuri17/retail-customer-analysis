@@ -1,0 +1,61 @@
+// DAX measures for the Power BI report. Tables loaded from outputs/:
+//   Orders      = mart_orders.csv          (one row per order)
+//   Customers   = mart_customer_rfm.csv    (one row per known customer, with RFM segment)
+//   Monthly     = mart_monthly_kpis.csv    (one row per month)
+//   Cohorts     = mart_cohort_retention.csv
+//   Date        = calculated table below, marked as the date table
+// Relationships: Orders[customer_id] -> Customers[customer_id] (many to one),
+//                Orders[order_date]  -> Date[Date]             (many to one)
+
+Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2009, 12, 1 ), DATE ( 2011, 12, 31 ) ),
+    "Year", YEAR ( [Date] ),
+    "Month", FORMAT ( [Date], "mmm yyyy" ),
+    "Month Start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 )
+)
+
+Total Revenue = SUM ( Orders[revenue] )
+
+Order Count = COUNTROWS ( Orders )
+
+Average Order Value = DIVIDE ( [Total Revenue], [Order Count] )
+
+Active Customers = DISTINCTCOUNT ( Orders[customer_id] )
+
+Revenue Prior Month =
+CALCULATE ( [Total Revenue], DATEADD ( 'Date'[Date], -1, MONTH ) )
+
+Revenue MoM % =
+DIVIDE ( [Total Revenue] - [Revenue Prior Month], [Revenue Prior Month] )
+
+Revenue Prior Year =
+CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+Revenue YoY % =
+DIVIDE ( [Total Revenue] - [Revenue Prior Year], [Revenue Prior Year] )
+
+Revenue YTD = TOTALYTD ( [Total Revenue], 'Date'[Date] )
+
+Repeat Customer Rate =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( Customers ), Customers[frequency] > 1 ),
+    COUNTROWS ( Customers )
+)
+
+Top 20% Revenue Share =
+VAR TopN = ROUND ( COUNTROWS ( Customers ) * 0.2, 0 )
+VAR TopCustomers = TOPN ( TopN, Customers, Customers[monetary], DESC )
+RETURN
+    DIVIDE ( SUMX ( TopCustomers, Customers[monetary] ), SUM ( Customers[monetary] ) )
+
+At Risk Customers =
+CALCULATE ( COUNTROWS ( Customers ), Customers[segment] = "At Risk" )
+
+At Risk Revenue =
+CALCULATE ( SUM ( Customers[monetary] ), Customers[segment] = "At Risk" )
+
+Guest Revenue Share =
+DIVIDE ( CALCULATE ( [Total Revenue], ISBLANK ( Orders[customer_id] ) ), [Total Revenue] )
+
+Avg Retention Rate = AVERAGE ( Cohorts[retention_rate] )
