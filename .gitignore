@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/raw/
+data/staging/
+data/warehouse.duckdb*
+outputs/fct_sales.csv
+~$*

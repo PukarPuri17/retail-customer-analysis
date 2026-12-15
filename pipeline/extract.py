@@ -1,0 +1,22 @@
+"""Convert the UCI Online Retail II workbook (two yearly sheets) into one Parquet file."""
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw" / "online_retail_II.xlsx"
+OUT = ROOT / "data" / "staging" / "transactions.parquet"
+
+
+def main() -> None:
+    sheets = pd.read_excel(RAW, sheet_name=None, dtype={"Invoice": str, "StockCode": str, "Description": str})
+    df = pd.concat(sheets.values(), ignore_index=True)
+    df.columns = ["invoice", "stock_code", "description", "quantity", "invoice_date",
+                  "price", "customer_id", "country"]
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(OUT, index=False)
+    print(f"{len(df):,} rows from {len(sheets)} sheets -> {OUT}")
+
+
+if __name__ == "__main__":
+    main()
