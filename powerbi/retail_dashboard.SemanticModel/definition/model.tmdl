@@ -1,0 +1,27 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["Orders","Customers","Cohorts","DataFolder"]
+
+ref table Orders
+ref table Customers
+ref table Cohorts
+ref table Calendar
+ref table DateTableTemplate_4f33cbcc-908f-436e-ae85-69c092ce2b8e
+ref table LocalDateTable_6dd94f0b-2988-465c-a68c-cd8a13d630e4
+ref table LocalDateTable_efa67e8a-6591-43f6-ab37-5a1a99166efc
+ref table LocalDateTable_ae95e257-8683-4577-b364-fa278a447d85
+ref table LocalDateTable_7df0dca5-c58e-42bb-9399-58f6c9af3f8d
+
+ref cultureInfo en-US
+

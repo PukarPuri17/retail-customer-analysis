@@ -8,6 +8,7 @@ and where is it losing them?**
 
 - **SQL (DuckDB):** cleaning, cohort retention, RFM segmentation, revenue concentration and monthly KPIs
 - **Excel:** a KPI dashboard with live formulas, XLOOKUP, pivot tables, a cohort heatmap and conditional formatting
+- **Power BI:** a two-page interactive report with a star-schema model, a date table and DAX measures ([powerbi/](powerbi/))
 - **Business memo:** findings and recommendations for management in [REPORT.md](REPORT.md)
 
 ![Monthly revenue](docs/monthly_revenue.png)
@@ -68,6 +69,21 @@ aggregation and medians.
 - **Orders:** 39,336 orders as an Excel table, with each order's RFM segment pulled in by `XLOOKUP`
 - **Customers / Monthly / Cohorts:** source tables, return rates above 2% flagged, retention heatmap with a colour scale
 
+## Power BI report
+
+[`powerbi/retail_dashboard.pbip`](powerbi/) is a Power BI project (text format, so it diffs in Git):
+
+- **Model:** `Orders` (fact) related to `Customers` (RFM dimension) and a `Calendar` date table, plus a `Cohorts` table; data loads from `outputs/*.csv` through a `DataFolder` parameter
+- **DAX measures** ([`Orders.tmdl`](powerbi/retail_dashboard.SemanticModel/definition/tables/Orders.tmdl)): revenue, orders, AOV, month-over-month and year-over-year change with `DATEADD` / `SAMEPERIODLASTYEAR`, YTD, repeat rate, top-20% revenue share with `TOPN`, and At Risk revenue
+- **Sales Overview:** KPI cards, monthly revenue trend, a year slicer, revenue by RFM segment and by country
+- **Customers & Retention:** segment table and a cohort retention heatmap (matrix with conditional formatting)
+
+![Power BI sales overview](docs/powerbi_overview.jpg)
+![Power BI customers and retention](docs/powerbi_customers.jpg)
+
+To open it: install Power BI Desktop, open `powerbi/retail_dashboard.pbip`, set the `DataFolder`
+parameter to your `outputs\` folder if it differs, and click Refresh.
+
 ## Tests
 
 `pytest` runs every SQL model against a 10-row hand-built dataset where the right answers are
@@ -91,4 +107,4 @@ powershell -File excel/build_workbook.ps1   # optional: rebuild the Excel workbo
 
 ## Tech
 
-SQL, DuckDB, Python (pandas), Excel, pytest, GitHub Actions
+SQL, DuckDB, Python (pandas), Excel, Power BI (DAX), pytest, GitHub Actions

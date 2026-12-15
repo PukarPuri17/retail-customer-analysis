@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "kpiTop20",
+  "position": {
+    "x": 275,
+    "y": 20,
+    "z": 0,
+    "height": 120,
+    "width": 240,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Orders"
+                    }
+                  },
+                  "Property": "Top 20% Revenue Share"
+                }
+              },
+              "queryRef": "Orders.Top 20% Revenue Share",
+              "nativeQueryRef": "Top 20% Revenue Share"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

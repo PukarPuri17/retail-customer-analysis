@@ -1,0 +1,35 @@
+table Calendar
+	lineageTag: 663d3c7a-a537-4b5c-bbdd-fc9a60abe53d
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: a825ff3c-e8fd-42ba-a436-97535bd715cd
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 3707ca88-1f84-4af2-a3e4-987c3d164063
+		summarizeBy: none
+		sourceColumn: [Year]
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 73029692-84d5-43cd-a253-79597468e0bf
+		summarizeBy: none
+		sourceColumn: [Month Start]
+
+	partition Calendar = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2009, 12, 1 ), DATE ( 2011, 12, 31 ) ),
+				    "Year", YEAR ( [Date] ),
+				    "Month Start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 )
+				)
+

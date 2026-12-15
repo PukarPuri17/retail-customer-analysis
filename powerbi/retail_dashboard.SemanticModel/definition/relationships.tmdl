@@ -1,0 +1,28 @@
+relationship e4b716e7-16a3-43c9-a3f8-3b9bc9c3a1c8
+	fromColumn: Orders.customer_id
+	toColumn: Customers.customer_id
+
+relationship dcba0840-f3e4-4bb8-aa63-e6a7c8a5d030
+	fromColumn: Orders.order_date
+	toColumn: Calendar.Date
+
+relationship a0e1d2f3-e235-4a1b-b4ef-feba94889b4d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.order_month
+	toColumn: LocalDateTable_6dd94f0b-2988-465c-a68c-cd8a13d630e4.Date
+
+relationship 60e1407e-86eb-4341-8e8c-ef869b1dafcf
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Customers.first_order_date
+	toColumn: LocalDateTable_efa67e8a-6591-43f6-ab37-5a1a99166efc.Date
+
+relationship 3d336918-6326-4e76-9b45-0405bad470a6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Customers.last_order_date
+	toColumn: LocalDateTable_ae95e257-8683-4577-b364-fa278a447d85.Date
+
+relationship c55cce26-e4f4-4119-b1d8-63ea7c31fb51
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Cohorts.cohort_month
+	toColumn: LocalDateTable_7df0dca5-c58e-42bb-9399-58f6c9af3f8d.Date
+

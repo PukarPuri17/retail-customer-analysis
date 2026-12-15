@@ -1,0 +1,61 @@
+table Cohorts
+	lineageTag: a38009a3-ec24-4601-9f88-c389d112194e
+
+	column cohort_month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: a604ad86-fa38-4d3b-b55a-83ba61b207ae
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		variation Variation
+			isDefault
+			relationship: c55cce26-e4f4-4119-b1d8-63ea7c31fb51
+			defaultHierarchy: LocalDateTable_7df0dca5-c58e-42bb-9399-58f6c9af3f8d.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column months_since_first
+		dataType: int64
+		formatString: 0
+		lineageTag: 231af59d-5993-494a-9b2c-2785180d3b95
+		summarizeBy: sum
+		sourceColumn: months_since_first
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_customers
+		dataType: int64
+		formatString: #,0
+		lineageTag: d50b03e8-ce94-4145-8f02-84f8b6af4b24
+		summarizeBy: sum
+		sourceColumn: active_customers
+
+	column cohort_size
+		dataType: int64
+		formatString: #,0
+		lineageTag: c838f9b0-a0e9-4fe0-af42-f19635d56513
+		summarizeBy: sum
+		sourceColumn: cohort_size
+
+		annotation SummarizationSetBy = Automatic
+
+	column retention_rate
+		dataType: double
+		formatString: 0%
+		lineageTag: 05b05e53-627c-4b74-aafa-f5584cba9d53
+		summarizeBy: sum
+		sourceColumn: retention_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Cohorts = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "mart_cohort_retention.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"cohort_month", type date}, {"months_since_first", Int64.Type}, {"active_customers", Int64.Type}, {"cohort_size", Int64.Type}, {"retention_rate", type number}}, "en-US")
+				in
+				    Typed
+

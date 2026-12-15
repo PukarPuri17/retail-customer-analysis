@@ -1,0 +1,144 @@
+table Orders
+	lineageTag: ce2b9e48-3e00-4b2f-9bf7-0d83e995ca6f
+
+	measure 'Total Revenue' = SUM ( Orders[revenue] )
+		formatString: "£"#,0
+		lineageTag: 0694a121-07c5-464a-bb46-9b507bdfc4f2
+
+	measure 'Order Count' = COUNTROWS ( Orders )
+		formatString: #,0
+		lineageTag: e272c635-0eda-4828-859d-d83a6c07155b
+
+	measure 'Average Order Value' = DIVIDE ( [Total Revenue], [Order Count] )
+		formatString: "£"#,0.00
+		lineageTag: 1a683800-231e-4c63-8c8b-f62f9cb256c4
+
+	measure 'Active Customers' = DISTINCTCOUNTNOBLANK ( Orders[customer_id] )
+		formatString: #,0
+		lineageTag: 89a5bb0a-b932-4229-800b-c92ec0c56f7e
+
+	measure 'Revenue Prior Month' = CALCULATE ( [Total Revenue], DATEADD ( 'Calendar'[Date], -1, MONTH ) )
+		formatString: "£"#,0
+		lineageTag: ef96a743-655f-4c42-a4d3-eadeb63da173
+
+	measure 'Revenue MoM %' = DIVIDE ( [Total Revenue] - [Revenue Prior Month], [Revenue Prior Month] )
+		formatString: 0.0%
+		lineageTag: 5115b2b1-d9c7-4606-bf15-eef4d296e5c1
+
+	measure 'Revenue Prior Year' = CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+		formatString: "£"#,0
+		lineageTag: b2a14097-8d61-4211-9092-9bb4cb6e7ccd
+
+	measure 'Revenue YoY %' = DIVIDE ( [Total Revenue] - [Revenue Prior Year], [Revenue Prior Year] )
+		formatString: 0.0%
+		lineageTag: e0afe124-38ab-42a3-a70a-99502a2c9e38
+
+	measure 'Guest Revenue Share' = DIVIDE ( CALCULATE ( [Total Revenue], ISBLANK ( Orders[customer_id] ) ), [Total Revenue] )
+		formatString: 0.0%
+		lineageTag: 0b5893dd-fcf5-4c59-a11b-21e526d70806
+
+	measure 'Customer Count' = COUNTROWS ( Customers )
+		formatString: #,0
+		lineageTag: 480fc1c4-d83e-4fa1-8d59-84b5ff8ceb0b
+
+	measure 'Customer Revenue' = SUM ( Customers[monetary] )
+		formatString: "£"#,0
+		lineageTag: f979a14d-baba-4cf3-98d2-5d9280a222c4
+
+	measure 'Avg Days Since Last Order' = AVERAGE ( Customers[recency_days] )
+		formatString: #,0
+		lineageTag: f40fd671-dc70-43a1-beff-d432c356f172
+
+	measure 'Repeat Customer Rate' = DIVIDE ( CALCULATE ( COUNTROWS ( Customers ), Customers[frequency] > 1 ), COUNTROWS ( Customers ) )
+		formatString: 0.0%
+		lineageTag: c327e146-e9d0-4d27-ba0c-eb644463d83a
+
+	measure 'Top 20% Revenue Share' = DIVIDE ( SUMX ( TOPN ( ROUND ( COUNTROWS ( Customers ) * 0.2, 0 ), Customers, Customers[monetary], DESC ), Customers[monetary] ), SUM ( Customers[monetary] ) )
+		formatString: 0.0%
+		lineageTag: 9709ddc8-516a-4c10-ad47-056b148441f1
+
+	measure 'At Risk Customers' = CALCULATE ( COUNTROWS ( Customers ), Customers[segment] = "At Risk" )
+		formatString: #,0
+		lineageTag: 593ee3a0-8e69-43f7-b2a5-d965b97e43d0
+
+	measure 'At Risk Revenue' = CALCULATE ( SUM ( Customers[monetary] ), Customers[segment] = "At Risk" )
+		formatString: "£"#,0
+		lineageTag: 43ab508b-af4d-4373-bc1c-ad244f2925c5
+
+	measure 'Avg Retention Rate' = AVERAGE ( Cohorts[retention_rate] )
+		formatString: 0%
+		lineageTag: 119fec23-69c4-474a-8905-a06d740b5765
+
+	column invoice
+		dataType: string
+		lineageTag: 27632ddf-5154-432f-ac37-4b8013a449f7
+		summarizeBy: none
+		sourceColumn: invoice
+
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 215cd127-21b2-4928-9a8e-ef301837d1ab
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: d2a1a68d-26ad-4ce7-a3bc-45c1437d8f01
+		summarizeBy: none
+		sourceColumn: order_month
+
+		variation Variation
+			isDefault
+			relationship: a0e1d2f3-e235-4a1b-b4ef-feba94889b4d
+			defaultHierarchy: LocalDateTable_6dd94f0b-2988-465c-a68c-cd8a13d630e4.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 101a1db6-9c48-4ff6-8d0a-2a04805905f9
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column country
+		dataType: string
+		lineageTag: 2099e5ea-7ac5-443a-85a5-8e7c5ca7341b
+		summarizeBy: none
+		sourceColumn: country
+
+	column lines
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6cf674ed-3f9b-4df2-9f2a-bdca791a3818
+		summarizeBy: sum
+		sourceColumn: lines
+
+	column units
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6cf9e5fa-7baf-4621-8010-386ee1dd4b41
+		summarizeBy: sum
+		sourceColumn: units
+
+	column revenue
+		dataType: double
+		formatString: "£"#,0
+		lineageTag: f8dab3b2-31d4-4034-84ea-a32ec369b256
+		summarizeBy: sum
+		sourceColumn: revenue
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "mart_orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"invoice", type text}, {"order_date", type date}, {"order_month", type date}, {"customer_id", Int64.Type}, {"country", type text}, {"lines", Int64.Type}, {"units", Int64.Type}, {"revenue", type number}}, "en-US")
+				in
+				    Typed
+

@@ -6,3 +6,5 @@ data/staging/
 data/warehouse.duckdb*
 outputs/fct_sales.csv
 ~$*
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

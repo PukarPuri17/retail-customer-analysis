@@ -1,0 +1,110 @@
+table Customers
+	lineageTag: 2e48a9e1-3d7a-4dff-a267-251b012789ce
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: efff7122-e306-4857-90be-512961c76f0e
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column country
+		dataType: string
+		lineageTag: 558070dc-4380-4288-bbe8-dfe41a4d8f70
+		summarizeBy: none
+		sourceColumn: country
+
+	column first_order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: dfa6b950-14ed-4b37-82c5-7696b96bf262
+		summarizeBy: none
+		sourceColumn: first_order_date
+
+		variation Variation
+			isDefault
+			relationship: 60e1407e-86eb-4341-8e8c-ef869b1dafcf
+			defaultHierarchy: LocalDateTable_efa67e8a-6591-43f6-ab37-5a1a99166efc.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: fa3e64f7-8b87-4b56-b050-8489e81e9be8
+		summarizeBy: none
+		sourceColumn: last_order_date
+
+		variation Variation
+			isDefault
+			relationship: 3d336918-6326-4e76-9b45-0405bad470a6
+			defaultHierarchy: LocalDateTable_ae95e257-8683-4577-b364-fa278a447d85.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column frequency
+		dataType: int64
+		formatString: #,0
+		lineageTag: 70335022-85b3-4aef-91ca-f927d878ceb7
+		summarizeBy: sum
+		sourceColumn: frequency
+
+	column monetary
+		dataType: double
+		formatString: "£"#,0
+		lineageTag: a617f19d-5feb-4e29-bc85-d5a812886ae8
+		summarizeBy: sum
+		sourceColumn: monetary
+
+	column recency_days
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2a64fb02-40ac-4d55-a955-b31a12a51e89
+		summarizeBy: sum
+		sourceColumn: recency_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column r_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 111a72c6-0d39-4634-a8be-94d97544c16a
+		summarizeBy: sum
+		sourceColumn: r_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column f_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 077e6742-4a4c-4a70-9eb9-88df0d7a9307
+		summarizeBy: sum
+		sourceColumn: f_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column m_score
+		dataType: int64
+		formatString: 0
+		lineageTag: ed5416ef-1f4c-4910-90f3-dfd12581720b
+		summarizeBy: sum
+		sourceColumn: m_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: 6c350f56-57d5-4829-8223-1686460c5fd5
+		summarizeBy: none
+		sourceColumn: segment
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "mart_customer_rfm.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"customer_id", Int64.Type}, {"country", type text}, {"first_order_date", type date}, {"last_order_date", type date}, {"frequency", Int64.Type}, {"monetary", type number}, {"recency_days", Int64.Type}, {"r_score", Int64.Type}, {"f_score", Int64.Type}, {"m_score", Int64.Type}, {"segment", type text}}, "en-US")
+				in
+				    Typed
+
